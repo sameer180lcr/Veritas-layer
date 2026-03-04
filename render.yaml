@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: veritas-installer-site
+    runtime: node
+    rootDir: installer-site
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: APP_NAME
+        value: Veritas
+      - key: APP_VERSION
+        value: Latest
+      - key: WINDOWS_INSTALLER_URL
+        value: local
+      - key: INSTALLER_FILE_PATH
+        value: /opt/render/project/src/dist/Veritas Setup 0.0.0.exe
+      - key: RELEASE_NOTES_URL
+        value: https://example.com/releases

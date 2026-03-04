@@ -1,73 +1,60 @@
-# Welcome to your Lovable project
+# Veritas Desktop + Installer Portal
 
-## Project info
+This repo now supports:
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+- Electron desktop app that starts its own local backend automatically.
+- Windows installer generation (`.exe`) for distribution.
+- A Render-ready website (`installer-site/`) to host a download button for that installer.
 
-## How can I edit this code?
+## 1) Run Desktop App (No manual backend command)
 
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```powershell
+npm install
+npm run electron:run
 ```
 
-**Edit a file directly in GitHub**
+`electron:run` builds the frontend, launches Electron, and the app starts backend API internally.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## 2) Build Windows Installer
 
-**Use GitHub Codespaces**
+```powershell
+npm run electron:installer
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Generated installer is written to `dist/` (for example `Veritas Setup *.exe`).
 
-## What technologies are used for this project?
+## 3) Deploy Installer Website on Render
 
-This project is built with:
+The Render blueprint is in [`render.yaml`](./render.yaml), and website source is in `installer-site/`.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### Deploy steps
 
-## How can I deploy this project?
+1. Upload your generated installer (`.exe`) somewhere public (GitHub Release, S3, Cloudflare R2, etc.).
+2. In Render, create Blueprint from this repo.
+3. Set `WINDOWS_INSTALLER_URL` env var to your real installer URL.
+4. (Optional) set `APP_VERSION` and `RELEASE_NOTES_URL`.
+5. Deploy.
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+Users on other devices can open your Render URL and click **Download Windows Installer**.
 
-## Can I connect a custom domain to my Lovable project?
+### Download behavior
 
-Yes, you can!
+- Website button always points to `/download/windows`.
+- If `WINDOWS_INSTALLER_URL` is set to a real URL, `/download/windows` redirects there.
+- If `WINDOWS_INSTALLER_URL=local`, server tries to send local file from `INSTALLER_FILE_PATH`.
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+Note: Most Git hosts reject binaries above 100 MB in normal git history. Your installer is much larger, so hosting the `.exe` on GitHub Releases/S3 and setting `WINDOWS_INSTALLER_URL` is the recommended path.
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+## 4) AI model requirement on target device
+
+Installer includes the local backend, but AI features still need Ollama on that device:
+
+```powershell
+ollama pull gemma3:1b
+ollama serve
+```
+
+You can change model via `.env`:
+
+- `OLLAMA_MODEL=...`
+- `OLLAMA_BASE_URL=...`
