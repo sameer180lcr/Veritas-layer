@@ -41,7 +41,8 @@ Users on other devices can open your Render URL and click **Download Windows Ins
 
 - Website button always points to `/download/windows`.
 - If `WINDOWS_INSTALLER_URL` is set to a real URL, `/download/windows` redirects there.
-- If `WINDOWS_INSTALLER_URL=local`, server tries to send local file from `INSTALLER_FILE_PATH`.
+- If `WINDOWS_INSTALLER_URL=local`, server tries local file from `INSTALLER_FILE_PATH`.
+- If local file is missing, it redirects to your GitHub Releases page instead of failing.
 
 Note: Most Git hosts reject binaries above 100 MB in normal git history. Your installer is much larger, so hosting the `.exe` on GitHub Releases/S3 and setting `WINDOWS_INSTALLER_URL` is the recommended path.
 

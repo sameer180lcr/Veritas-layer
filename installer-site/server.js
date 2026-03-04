@@ -13,6 +13,8 @@ const version = process.env.APP_VERSION || "Latest";
 const windowsInstallerUrl =
   process.env.WINDOWS_INSTALLER_URL || "local";
 const releaseNotesUrl = process.env.RELEASE_NOTES_URL || "#";
+const githubRepo = process.env.GITHUB_REPO || "sameer180lcr/Veritas-layer";
+const releasesPageUrl = `https://github.com/${githubRepo}/releases`;
 const installerFilePath =
   process.env.INSTALLER_FILE_PATH ||
   path.resolve(__dirname, "..", "dist", "Veritas Setup 0.0.0.exe");
@@ -30,9 +32,7 @@ app.get("/download/windows", (_req, res) => {
   }
 
   if (!fs.existsSync(installerFilePath)) {
-    res.status(404).send(
-      "Installer not found. Build it first (npm run electron:installer) or set WINDOWS_INSTALLER_URL to a hosted file."
-    );
+    res.redirect(releasesPageUrl);
     return;
   }
 
@@ -42,7 +42,9 @@ app.get("/download/windows", (_req, res) => {
 app.get("/", (_req, res) => {
   const safeAppName = appName.replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const safeVersion = version.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const safeReleaseNotes = releaseNotesUrl.replace(/"/g, "%22");
+  const effectiveReleaseNotesUrl =
+    releaseNotesUrl && releaseNotesUrl !== "#" ? releaseNotesUrl : releasesPageUrl;
+  const safeReleaseNotes = effectiveReleaseNotesUrl.replace(/"/g, "%22");
 
   res.send(`<!doctype html>
 <html lang="en">

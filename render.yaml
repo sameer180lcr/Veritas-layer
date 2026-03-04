@@ -11,9 +11,11 @@ services:
         value: Veritas
       - key: APP_VERSION
         value: Latest
+      - key: GITHUB_REPO
+        value: sameer180lcr/Veritas-layer
       - key: WINDOWS_INSTALLER_URL
         value: local
       - key: INSTALLER_FILE_PATH
         value: /opt/render/project/src/dist/Veritas Setup 0.0.0.exe
       - key: RELEASE_NOTES_URL
-        value: https://example.com/releases
+        value: https://github.com/sameer180lcr/Veritas-layer/releases
